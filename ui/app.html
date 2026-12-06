@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1EC; --sheet:#FBFCFA; --ink:#14213D; --ink2:#2A3A5C; --muted:#5B6B73; --rule:#D3DBD5; --rule2:#E4E9E5;
+  --red:#B42318; --green:#2F6B57; --amber:#B7811C; --orange:#C9581E; --vh:#8E1B14;
+  --t-low:#DDEBE2; --t-el:#F4E9CF; --t-hi:#F5DDCF; --t-vh:#F0D3CF;
+  --serif:'Source Serif 4',Georgia,serif; --sans:'Public Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+/* ---------- binder spine */
+.spine{background:var(--ink);color:#DCE3EE;display:flex;flex-direction:column;padding:26px 0 18px}
+.brand{padding:0 24px 22px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .n{font-family:var(--serif);font-size:25px;font-weight:700;color:#fff;letter-spacing:-.01em}
+.brand .t{font-size:12.5px;color:#9FB0C8;margin-top:2px;line-height:1.35}
+.idx{margin-top:18px;display:flex;flex-direction:column}
+.idx button{all:unset;cursor:pointer;display:grid;grid-template-columns:30px 1fr;align-items:baseline;padding:11px 24px;color:#C4CFDF;position:relative}
+.idx button .ref{font-family:var(--serif);font-weight:700;color:#7F93B3;font-size:15px}
+.idx button .l{font-weight:600;font-size:14px}
+.idx button .s{grid-column:2;font-size:12px;color:#8496B2;margin-top:1px}
+.idx button:hover{background:rgba(255,255,255,.04)}
+.idx button:focus-visible{outline:2px solid #F4A79D;outline-offset:-2px}
+.idx button.on{background:var(--paper);color:var(--ink)}
+.idx button.on .ref{color:var(--red)}
+.idx button.on .s{color:var(--muted)}
+.idx button.on::after{content:"";position:absolute;right:-1px;top:0;bottom:0;width:2px;background:var(--paper)}
+.spine .foot{margin-top:auto;padding:16px 24px 0;font-size:11.5px;color:#7F93B3;line-height:1.45}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#C4CFDF;margin-bottom:10px}
+.live i{width:7px;height:7px;border-radius:50%;background:#5FBF8F;box-shadow:0 0 0 0 rgba(95,191,143,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,191,143,.55)}70%{box-shadow:0 0 0 7px rgba(95,191,143,0)}100%{box-shadow:0 0 0 0 rgba(95,191,143,0)}}
+/* ---------- main */
+.main{overflow:auto;padding:30px 38px 60px}
+.wrap{max-width:1180px;margin:0 auto}
+.crumb{font-size:12.5px;color:var(--muted);display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.crumb b{color:var(--ink);font-weight:600}
+h1.head{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.16;letter-spacing:-.015em;margin:0 0 10px;max-width:24em}
+h1.head em{font-style:normal;color:var(--red)}
+.lede{color:var(--muted);max-width:74ch;margin:0 0 22px;font-size:14.5px}
+h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-family:var(--serif);font-size:17px;font-weight:600;margin:0}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:4px}
+.pad{padding:20px 22px}
+.note{color:var(--muted);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.sp{height:22px}
+/* kpi strip */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--rule);background:var(--sheet);border-radius:4px;margin-bottom:22px}
+.kpis>div{padding:15px 18px;border-right:1px solid var(--rule2)}
+.kpis>div:last-child{border-right:none}
+.kpis .v{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.05}
+.kpis .k{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+/* band chips */
+.chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:.01em;white-space:nowrap}
+.b-Low{background:var(--t-low);color:var(--green)} .b-Elevated{background:var(--t-el);color:#8A5E0E}
+.b-High{background:var(--t-hi);color:#A44212} .b-Veryhigh{background:var(--t-vh);color:var(--vh)} .b-na{background:#E8ECEA;color:var(--muted)}
+/* engagement book rows */
+.book .hd,.book .row{display:grid;grid-template-columns:minmax(170px,1.15fr) minmax(220px,1.6fr) 150px;gap:18px;align-items:center}
+.book .hd{font-size:11.5px;color:var(--muted);padding:12px 22px;border-bottom:1px solid var(--rule)}
+.book .hd .zones{display:grid;grid-template-columns:30fr 15fr 15fr 40fr}
+.book .row{padding:14px 22px;border-bottom:1px solid var(--rule2);cursor:pointer}
+.book .row:last-child{border-bottom:none}
+.book .row:hover{background:#F3F6F2}
+.book .row:focus-visible{outline:2px solid var(--ink2);outline-offset:-2px}
+.book .nm{font-weight:600;font-size:14.5px}
+.book .sub{font-size:12px;color:var(--muted)}
+.book .sc{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.book .sc .v{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1}
+.track{position:relative;height:26px}
+.track .z{position:absolute;top:8px;height:10px}
+.track .dot{position:absolute;top:4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--sheet);border:3px solid var(--ink);z-index:3}
+.track .ghost{position:absolute;top:10px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--muted);z-index:2}
+.track .link{position:absolute;top:12.5px;height:1.5px;background:var(--muted);z-index:1}
+.track .tick45{position:absolute;top:4px;bottom:4px;width:1px;background:rgba(20,33,61,.25)}
+/* exceptions */
+.exc h3{display:flex;justify-content:space-between;align-items:baseline}
+.exc ul{list-style:none;margin:10px 0 0;padding:0}
+.exc li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:9px 0;border-top:1px solid var(--rule2)}
+.exc li .tm{color:var(--red);font-weight:700;font-family:var(--serif)}
+.exc li b{font-weight:600}
+.exc li .d{font-size:12.5px;color:var(--muted)}
+/* heat grid */
+.heat{display:grid;gap:3px;font-size:12px}
+.heat .c{padding:8px 4px;text-align:center;border-radius:2px;font-variant-numeric:tabular-nums;font-weight:600}
+.heat .lab{padding:8px 6px 8px 0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat .colh{font-size:11px;color:var(--muted);text-align:center;line-height:1.2;padding-bottom:4px;align-self:end}
+/* client file */
+.filehead{display:grid;grid-template-columns:1fr auto;gap:24px;padding:24px 26px 18px}
+.co{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.1;margin:0}
+.meta{color:var(--muted);font-size:12.5px;margin-top:6px;max-width:80ch}
+.resp{margin-top:12px;max-width:64ch;font-size:14px}
+.big{text-align:right}
+.big .v{font-family:var(--serif);font-size:68px;font-weight:700;line-height:.9}
+.big .o{font-size:12px;color:var(--muted)}
+.big .chip{margin-top:8px;font-size:13px;padding:4px 12px}
+.big .dl{font-size:12px;color:var(--muted);margin-top:6px}
+.picker{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.picker select{font:inherit;padding:7px 30px 7px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);color:var(--ink);font-weight:600}
+.years{display:flex;gap:4px;flex-wrap:wrap}
+.years button{all:unset;cursor:pointer;font-size:12.5px;padding:5px 9px;border:1px solid var(--rule);border-radius:3px;background:var(--sheet);font-variant-numeric:tabular-nums}
+.years button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.years button:focus-visible{outline:2px solid var(--red)}
+.ledger{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:2px solid var(--ink);margin:0 26px}
+.ledger .cell{padding:10px 10px 12px;border-right:1px solid var(--rule2);position:relative;min-height:92px}
+.ledger .cell:last-child{border-right:none}
+.ledger .a{font-size:11.5px;line-height:1.25;min-height:2.6em;padding-right:22px;color:var(--ink2)}
+.ledger .v{font-family:var(--serif);font-size:25px;font-weight:600;margin-top:5px}
+.ledger .bar{height:4px;background:var(--rule2);margin-top:6px;border-radius:2px;overflow:hidden}
+.ledger .bar i{display:block;height:100%}
+.ledger .tk{position:absolute;top:6px;right:8px;color:var(--red);font-family:var(--serif);font-weight:700;font-size:16px}
+.ledger-note{font-size:12px;color:var(--muted);padding:8px 26px 18px}
+.mkt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule)}
+.mkt>div{padding:12px 18px;border-right:1px solid var(--rule2)}
+.mkt>div:last-child{border-right:none}
+.mkt .v{font-family:var(--serif);font-size:20px;font-weight:600}
+.mkt .k{font-size:11.5px;color:var(--muted)}
+.mflag{padding:10px 18px;border-top:1px solid var(--rule2);font-size:12.5px}
+.mflag.bad{color:var(--red);font-weight:600}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);margin:22px 0 16px}
+.tabs button{all:unset;cursor:pointer;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--red)}
+.tabs button:focus-visible{outline:2px solid var(--ink2)}
+.reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.reason{padding:16px 18px;border-left:3px solid var(--red)}
+.reason .s{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1}
+.reason ul{margin:10px 0 10px;padding-left:17px}
+.reason li{margin:3px 0;font-size:13px}
+.reason .do{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule2);padding-top:8px}
+.reason .sa{font-size:11.5px;color:var(--muted);margin-top:4px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ink)}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--rule2);vertical-align:top}
+table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums}
+.memo{max-width:860px;padding:30px 36px}
+.memo .h{font-family:var(--serif);font-size:22px;font-weight:600;margin:0 0 10px}
+.memo .ar{border-top:1px solid var(--rule);padding-top:14px;margin-top:16px}
+.memo .k{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px}
+.btn{all:unset;cursor:pointer;display:inline-block;background:var(--ink);color:#fff;font-weight:600;padding:9px 16px;border-radius:4px;font-size:13px}
+.btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+/* backtest */
+.cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--rule);background:var(--sheet);border-radius:4px;margin-bottom:20px}
+.cases>div{padding:16px 18px;border-right:1px solid var(--rule2)}
+.cases>div:last-child{border-right:none}
+.cases .v{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.05}
+.cases .k{font-size:12.5px;color:var(--muted);margin-top:4px}
+.caselist button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:11px 14px;border-bottom:1px solid var(--rule2)}
+.caselist button.on{background:#F1F4F0;box-shadow:inset 3px 0 0 var(--red)}
+.caselist button:focus-visible{outline:2px solid var(--ink2);outline-offset:-2px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--rule);background:var(--sheet);border-radius:4px}
+.steps>div{padding:18px;border-right:1px solid var(--rule2)}
+.steps>div:last-child{border-right:none}
+.steps .k{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--red);line-height:1}
+.steps h3{margin:8px 0 6px}
+.steps p{margin:0;font-size:13px;color:var(--ink2)}
+.enter{animation:enter .55s ease-out both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.enter{animation:none}.live i{animation:none}}
+@media (max-width:980px){
+  .app{grid-template-columns:1fr;height:auto}.spine{flex-direction:row;flex-wrap:wrap;padding:12px}.idx{flex-direction:row;margin:0}.spine .foot,.brand .t{display:none}
+  .grid2,.reasons{grid-template-columns:1fr}.kpis,.cases,.mkt{grid-template-columns:repeat(2,1fr)}.ledger{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="spine" aria-label="Sections">
+    <div class="brand"><div class="n">AuditLens</div><div class="t">Audit-risk planning for statutory auditors</div></div>
+    <div class="idx" id="idx"></div>
+    <div class="foot" id="foot"></div>
+  </nav>
+  <main class="main" id="main"><div class="wrap" id="view"></div></main>
+</div>
+<script>
+const D = __DATA__;
+const AREAS = D.method.areas.map(a=>a.area);
+const SHORT = Object.fromEntries(D.method.areas.map(a=>[a.area,a.short]));
+const BANDC = {"Low":"#2F6B57","Elevated":"#B7811C","High":"#C9581E","Very high":"#8E1B14"};
+const PAGES = [
+  {id:"book", ref:"A", l:"Engagement book", s:"Which client first"},
+  {id:"file", ref:"B", l:"Client file", s:"Which account, which procedure"},
+  {id:"back", ref:"C", l:"Fraud-case backtest", s:"How far to trust it"},
+  {id:"meth", ref:"D", l:"Method", s:"Every formula and cut-off"}];
+const KEY="auditlens.v3";
+let S = {page:"book", client:null, year:null, tab:"why", kase:null};
+try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const first = !sessionStorage.getItem(KEY+".seen"); try{sessionStorage.setItem(KEY+".seen","1")}catch(e){}
+const clients = D.clients;
+if(!clients.find(c=>c.name===S.client)) { S.client = clients.length? [...clients].sort((a,b)=>last(b).lapi-last(a).lapi)[0].name : null; S.year=null; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function last(c){ return c.byYear[c.years[c.years.length-1]]; }
+function esc(s){ return String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+function bandCls(b){ return "b-"+(b||"na").replace(/\s/g,"").replace("n/a","na"); }
+function chip(b){ return `<span class="chip ${bandCls(b)}">${esc(b||"n/a")}</span>`; }
+function f0(x){ return x==null?"n/a":Math.round(x).toString(); }
+function fy(y){ const [a,m]=y.split("-"); return (m==="03"?"FY":"FY "+["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m]+" ")+a; }
+function heatColor(v){ if(v==null) return ["#ECEFEC","#8A979C"];
+  if(v<30) return ["#DDEBE2","#2F6B57"]; if(v<45) return ["#F4E9CF","#7A520C"]; if(v<60) return ["#F2D2BE","#93380E"]; return [v<75?"#E3A08A":"#B42318", v<75?"#5E140D":"#FFFFFF"]; }
+
+function nav(){
+  document.getElementById("idx").innerHTML = PAGES.map(p=>`<button class="${S.page===p.id?"on":""}" data-p="${p.id}" aria-current="${S.page===p.id?"page":"false"}"><span class="ref">${p.ref}</span><span class="l">${p.l}</span><span class="s">${p.s}</span></button>`).join("");
+  document.querySelectorAll("#idx button").forEach(b=>b.onclick=()=>{S.page=b.dataset.p; save(); render(); document.getElementById("main").scrollTop=0;});
+  document.getElementById("foot").innerHTML = `<div class="live"><i style="${D.liveCount?"":"background:#8496B2;animation:none"}"></i>${D.liveCount?`Live: prices every 60 s`:`Saved snapshot`}</div><div>Updated ${esc(D.generated)}<br>Data: Yahoo Finance (live), Screener.in exports.<br>A planning aid, not audit or investment advice.</div>`;
+}
+function render(){ nav(); ({book,file,back,meth})[S.page](); }
+
+/* ---------------- A. Engagement book */
+function track(cur, prev){
+  const z=[[0,30,"#DDEBE2"],[30,45,"#F4E9CF"],[45,60,"#F2D2BE"],[60,100,"#E9B7AA"]].map(([a,b,c])=>`<div class="z" style="left:${a}%;width:${b-a}%;background:${c}"></div>`).join("");
+  let link="", ghost="";
+  if(prev!=null){ const a=Math.min(prev,cur), b=Math.max(prev,cur); link=`<div class="link" style="left:${a}%;width:${b-a}%"></div>`; ghost=`<div class="ghost" style="left:${prev}%"></div>`; }
+  return `<div class="track" aria-hidden="true">${z}<div class="tick45" style="left:45%"></div>${link}${ghost}<div class="dot" style="left:${cur}%;border-color:${BANDC[bandOf(cur)]}"></div></div>`;
+}
+function bandOf(v){ return v<30?"Low":v<45?"Elevated":v<60?"High":"Very high"; }
+function book(){
+  const rows = clients.map(c=>{ const y=c.years[c.years.length-1], L=c.byYear[y]; const p=c.years.length>1?c.byYear[c.years[c.years.length-2]].lapi:null; return {c,y,L,p}; }).sort((a,b)=>b.L.lapi-a.L.lapi);
+  const hi = rows.filter(r=>r.L.lapi>=45), el = rows.filter(r=>r.L.lapi>=30&&r.L.lapi<45);
+  const avg = rows.length? rows.reduce((s,r)=>s+r.L.lapi,0)/rows.length : 0;
+  const mflags = rows.reduce((s,r)=>s+((r.c.market&&r.c.market.flags.length)?1:0),0);
+  const bt = D.backtest.summary;
+  const n = rows.length;
+  const headline = hi.length
+    ? `<em>${hi.length} of ${n}</em> ${esc(D.sector)} clients need an extended audit response; the same screen flagged ${bt.high} of ${bt.n} past failures before they became public.`
+    : `None of the ${n} ${esc(D.sector)} clients reaches High this year; the same screen flagged ${bt.high} of ${bt.n} past failures before they became public.`;
+  // exceptions: signals behind top areas >= 60, plus market flags
+  const exc=[];
+  rows.forEach(r=>{ (r.c.market?.flags||[]).forEach(f=>exc.push({w:100,c:r.c.name,t:"Market",d:f}));
+    r.L.top.forEach(t=>{ if(t.score>=55) exc.push({w:t.score,c:r.c.name,t:`${t.area} ${f0(t.score)}`,d:(t.why[0]||"")}); }); });
+  exc.sort((a,b)=>b.w-a.w);
+  const heatCols = AREAS;
+  const heat = `<div class="heat" style="grid-template-columns:150px repeat(${heatCols.length},minmax(0,1fr))"><div></div>${heatCols.map(a=>`<div class="colh">${esc(SHORT[a])}</div>`).join("")}`+
+    rows.map(r=>`<div class="lab">${esc(r.c.name)}</div>`+heatCols.map(a=>{const v=r.L.areas[a];const [bg,fg]=heatColor(v);return `<div class="c" style="background:${bg};color:${fg}" title="${esc(r.c.name)}: ${esc(a)} ${f0(v)}">${f0(v)}</div>`}).join("")).join("")+`</div>`;
+  document.getElementById("view").innerHTML = `
+  <div class="crumb">A &nbsp;·&nbsp; <b>Engagement book</b> &nbsp;·&nbsp; ${esc(D.sector)}, latest filed accounts</div>
+  <h1 class="head ${first?"enter":""}">${headline}</h1>
+  <p class="lede">Each client is scored on the Line-Item Audit Priority Index (LAPI): forensic accounting models grouped into the eight account areas an audit is planned by, on one 0 to 100 scale tied to the Standards on Auditing.</p>
+  <div class="kpis">
+    <div><div class="v num">${n}</div><div class="k">clients in this book</div></div>
+    <div><div class="v num" style="color:${hi.length?"var(--red)":"inherit"}">${hi.length}</div><div class="k">High or Very high: extended response</div></div>
+    <div><div class="v num">${el.length}</div><div class="k">Elevated: targeted testing</div></div>
+    <div><div class="v num">${avg.toFixed(1)}</div><div class="k">average LAPI, latest accounts</div></div>
+    <div><div class="v num">${mflags}</div><div class="k">clients with a live market flag</div></div>
+  </div>
+  <div class="grid2">
+    <div class="sheet book">
+      <div class="hd"><div>Client</div><div class="zones"><span>Low</span><span>Elev.</span><span>High</span><span>Very high</span></div><div>LAPI · band · test first</div></div>
+      ${rows.map(r=>`<div class="row" tabindex="0" data-c="${esc(r.c.name)}">
+        <div><div class="nm">${esc(r.c.name)}</div><div class="sub">${esc(r.c.ticker)} · ${fy(r.y)}${r.c.live?"":" · snapshot"}</div></div>
+        ${track(r.L.lapi, r.p)}
+        <div class="sc"><div><span class="v num">${r.L.lapi.toFixed(1)}</span> ${chip(r.L.band)}</div><div class="sub">${r.p!=null?(r.L.lapi>=r.p?"▲ ":"▼ ")+Math.abs(r.L.lapi-r.p).toFixed(1)+" vs prior year · ":""}${esc(SHORT[r.L.top[0]?.area]||"")}</div></div>
+      </div>`).join("")}
+      <div class="note" style="padding:10px 22px 14px">Select a client to open its file. The small dot is the prior year; the thin line marks High at 45.</div>
+    </div>
+    <div class="sheet pad exc">
+      <h3>Exceptions <span class="note">${exc.length} raised</span></h3>
+      <ul>${exc.slice(0,9).map(e=>`<li><span class="tm">✓</span><div><b>${esc(e.c)}</b> · ${esc(e.t)}<div class="d">${esc(e.d)}</div></div></li>`).join("")||`<li><span></span><div class="d">No area at 55 or above and no market flags.</div></li>`}</ul>
+    </div>
+  </div>
+  <div class="sp"></div>
+  <div class="sheet pad"><h2>Account areas across the book</h2>${heat}<div class="note" style="margin-top:10px">Area scores, 0 clean to 100 alarm. Read down a column to see whether a risk is the client's or the sector's.</div></div>`;
+  document.querySelectorAll(".book .row").forEach(el=>{ const go=()=>{S.client=el.dataset.c; S.year=null; S.page="file"; save(); render(); document.getElementById("main").scrollTop=0;}; el.onclick=go; el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}}; });
+}
+
+/* ---------------- B. Client file */
+function lineChart(series, opts={}){
+  const W=opts.w||760,H=opts.h||220,P={l:34,r:14,t:14,b:26};
+  const keys=Object.keys(series[0].data); if(!keys.length) return "";
+  const x=i=>P.l+(keys.length===1?0.5:i/(keys.length-1))*(W-P.l-P.r), y=v=>P.t+(1-v/100)*(H-P.t-P.b);
+  const zones=[[0,30,"#DDEBE2"],[30,45,"#F4E9CF"],[45,60,"#F2D2BE"],[60,100,"#EFD0C8"]].map(([a,b,c])=>`<rect x="${P.l}" y="${y(b)}" width="${W-P.l-P.r}" height="${y(a)-y(b)}" fill="${c}" opacity=".55"/>`).join("");
+  const grid=[0,30,45,60,100].map(v=>`<text x="${P.l-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="#5B6B73">${v}</text>`).join("");
+  const xl=keys.map((k,i)=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#5B6B73">${k.slice(2,4)==="" ? k : "’"+k.slice(2,4)}</text>`).join("");
+  const lines=series.map(s=>{ const pts=keys.map((k,i)=>s.data[k]==null?null:[x(i),y(s.data[k])]).filter(Boolean);
+    return `<polyline fill="none" stroke="${s.color}" stroke-width="${s.w||2.4}" ${s.dash?'stroke-dasharray="5 4"':""} points="${pts.map(p=>p.join(",")).join(" ")}"/>`+
+      pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${s.r||3.5}" fill="${s.fill||s.color}" stroke="${s.color}" stroke-width="1.5"/>`).join(""); }).join("");
+  let mark=""; if(opts.mark!=null){ const i=keys.indexOf(opts.mark); if(i>=0) mark=`<line x1="${x(i)}" x2="${x(i)}" y1="${P.t}" y2="${H-P.b}" stroke="#14213D" stroke-width="1" stroke-dasharray="3 3"/><text x="${x(i)>W*0.7?x(i)-6:x(i)+6}" y="${P.t+12}" font-size="11" text-anchor="${x(i)>W*0.7?"end":"start"}" fill="#14213D">${esc(opts.markLabel||"")}</text>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(opts.label||"Score over time")}">${zones}${grid}${xl}${mark}${lines}</svg>`;
+}
+function file(){
+  const c = clients.find(k=>k.name===S.client); if(!c){ document.getElementById("view").innerHTML=`<p class="lede">No client could be loaded for this sector.</p>`; return; }
+  const y = (S.year && c.byYear[S.year]) ? S.year : c.years[c.years.length-1];
+  const L = c.byYear[y]; const i=c.years.indexOf(y); const P = i>0? c.byYear[c.years[i-1]] : null;
+  const top = L.top.map(t=>t.area);
+  const ledger = AREAS.map(a=>{ const v=L.areas[a]; const [bg]=heatColor(v); return `<div class="cell">${top.includes(a)?'<span class="tk" title="Test first">✓</span>':""}<div class="a">${esc(a)}</div><div class="v num">${f0(v)}</div><div class="bar"><i style="width:${v??0}%;background:${BANDC[bandOf(v??0)]}"></i></div></div>`; }).join("");
+  const m = c.market;
+  const mk = m? `<div class="mkt">
+      <div><div class="k">Share price (Rs)</div><div class="v num">${m.price.toLocaleString("en-IN",{maximumFractionDigits:2})} <span style="font-size:13px;font-family:var(--sans);color:${(m.change??0)>=0?"var(--green)":"var(--red)"}">${m.change==null?"":((m.change>=0?"+":"")+(m.change*100).toFixed(2)+"%")}</span></div></div>
+      <div><div class="k">Market value (Rs crore)</div><div class="v num">${m.mcap==null?"n/a":m.mcap.toLocaleString("en-IN")}</div></div>
+      <div><div class="k">Below 52-week high</div><div class="v num">${m.drawdown==null?"n/a":Math.abs(m.drawdown*100).toFixed(0)+"%"}</div></div>
+      <div><div class="k">Price to book</div><div class="v num">${m.pb==null?"n/a":m.pb.toFixed(2)+"x"}</div></div>
+      <div><div class="k">One-year volatility</div><div class="v num">${m.vol==null?"n/a":(m.vol*100).toFixed(0)+"%"}</div></div></div>
+      <div class="mflag ${m.flags.length?"bad":""}">${m.flags.length? "Market flag: "+m.flags.map(esc).join("; ") : "No market stress signals."} <span class="note" style="font-weight:400">Prices refresh every 60 seconds; last ${esc(m.fetched)}.</span></div>`
+    : `<div class="mflag note">Live market data is not available for this client right now. Scores from the statements are unaffected.</div>`;
+  const tabs=[["why","Why these areas"],["trend","Trend"],["models","Forensic models"],["memo","Planning memo"]];
+  let body="";
+  if(S.tab==="why") body = `<div class="reasons">${L.top.map(t=>`<div class="sheet reason"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${esc(t.area)}</h3><span class="s num">${f0(t.score)}</span></div><ul>${t.why.map(w=>`<li>${esc(w)}</li>`).join("")||"<li>Several moderate signals; none above 50 on its own.</li>"}</ul><div class="do">${esc(t.do)}</div><div class="sa">${esc(t.sa)}</div></div>`).join("")}</div>`;
+  if(S.tab==="trend"){
+    const hm = `<div class="heat" style="grid-template-columns:150px repeat(${c.years.length},minmax(0,1fr))"><div></div>${c.years.map(k=>`<div class="colh">${fy(k)}</div>`).join("")}`+AREAS.map(a=>`<div class="lab">${esc(SHORT[a])}</div>`+c.years.map(k=>{const v=c.byYear[k].areas[a];const [bg,fg]=heatColor(v);return `<div class="c" style="background:${bg};color:${fg}">${f0(v)}</div>`}).join("")).join("")+`</div>`;
+    body = `<div class="sheet pad"><h3 style="margin-bottom:8px">LAPI by year</h3>${lineChart([{data:c.trend,color:"#14213D"}],{label:`${c.name} audit risk by year`,mark:y,markLabel:fy(y)})}</div><div class="sp"></div><div class="sheet pad"><h3 style="margin-bottom:10px">Account areas by year</h3>${hm}</div>`;
+  }
+  if(S.tab==="models"){
+    const bf=c.benford; let bfs="";
+    if(bf){ const W=520,H=170,bw=(W-40)/9; const mx=Math.max(...bf.observed,...bf.expected,.32);
+      bfs=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Benford first-digit test">`+bf.observed.map((o,k)=>`<rect x="${30+k*bw+4}" y="${H-24-(o/mx)*(H-40)}" width="${bw-8}" height="${(o/mx)*(H-40)}" fill="#2A3A5C" opacity=".85"/><text x="${30+k*bw+bw/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#5B6B73">${k+1}</text>`).join("")+
+        `<polyline fill="none" stroke="#B42318" stroke-width="2" points="${bf.expected.map((e,k)=>`${30+k*bw+bw/2},${H-24-(e/mx)*(H-40)}`).join(" ")}"/></svg>
+        <div class="note">${bf.n} reported figures; MAD ${bf.mad} reads as ${esc(bf.verdict.toLowerCase())}. Bars: observed first digits. Red line: Benford’s law.${bf.small?" Fewer than 300 figures, so indicative only; run it on the ledger during fieldwork.":""}</div>`; }
+    body = `<div class="grid2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div class="sheet pad"><h3 style="margin-bottom:8px">Model results, ${fy(y)}</h3><table class="t"><tr><th>Model</th><th class="r">Value</th><th>Reading</th></tr>${L.models.map(r=>`<tr><td>${esc(r.name)}</td><td class="r"><b>${esc(r.value)}</b></td><td class="note">${esc(r.rule)}</td></tr>`).join("")}</table>
+      <h3 style="margin:18px 0 8px">Beneish indices</h3><table class="t"><tr>${Object.keys(L.beneish).map(k=>`<th class="r">${k}</th>`).join("")}</tr><tr>${Object.values(L.beneish).map(v=>`<td class="r">${v==null?"n/a":v.toFixed(3)}</td>`).join("")}</tr></table></div>
+      <div class="sheet pad"><h3 style="margin-bottom:8px">Benford’s first-digit test</h3>${bfs||'<p class="note">Not enough figures to test.</p>'}</div></div>`;
+  }
+  if(S.tab==="memo") body = `<div class="sheet memo"><div class="h">${esc(L.memo.headline)}</div><p><b>Engagement response.</b> ${esc(L.memo.engagement)}</p>${L.top.map(t=>`<div class="ar"><h3>${esc(t.area)}: ${f0(t.score)} of 100</h3><ul>${t.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul><div class="k">Procedures</div><div>${esc(t.do)}</div><div class="k">Standards on Auditing</div><div>${esc(t.sa)}</div></div>`).join("")}${L.memo.context.length?`<div class="ar"><h3>Other observations</h3><ul>${L.memo.context.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}<p class="note" style="margin-top:18px">Every sentence is generated from the figures on this page. The audit judgement stays with the engagement partner.</p><button class="btn" id="dl">Download memo</button></div>`;
+  document.getElementById("view").innerHTML = `
+  <div class="crumb">B &nbsp;·&nbsp; <b>Client file</b> &nbsp;·&nbsp; ${esc(c.sector)}</div>
+  <div class="picker"><select id="cl" aria-label="Client">${clients.map(k=>`<option ${k.name===c.name?"selected":""}>${esc(k.name)}</option>`).join("")}</select>
+    <div class="years" role="group" aria-label="Year ended">${c.years.map(k=>`<button class="${k===y?"on":""}" data-y="${k}">${fy(k)}</button>`).join("")}</div></div>
+  <div class="sheet">
+    <div class="filehead"><div><h1 class="co">${esc(c.name)}</h1><div class="meta">${esc(c.ticker)} · year ended ${esc(y)} · ${esc(c.source)} · as of ${esc(c.asof)}. Amounts in Rs crore.</div><div class="resp"><b>Engagement response.</b> ${esc(L.memo.engagement)}</div></div>
+      <div class="big"><div class="v num" style="color:${BANDC[L.band]}">${f0(L.lapi)}</div><div class="o">audit risk, out of 100</div>${chip(L.band)}<div class="dl">${P?((L.lapi>=P.lapi?"+":"")+(L.lapi-P.lapi).toFixed(1)+" on the prior year"):"first scored year"}</div></div></div>
+    <div class="ledger">${ledger}</div>
+    <div class="ledger-note">Each account area is scored from 0 (clean) to 100 (alarm). Red ticks mark the three areas to test first.</div>
+    ${mk}
+  </div>
+  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?"on":""}" data-t="${k}">${l}</button>`).join("")}</div>
+  ${body}
+  ${c.missing.length?`<p class="note" style="margin-top:14px">Not supplied by the data source, so scores that need them show n/a: ${c.missing.map(esc).join(", ")}.</p>`:""}`;
+  document.getElementById("cl").onchange=e=>{S.client=e.target.value;S.year=null;save();render();};
+  document.querySelectorAll(".years button").forEach(b=>b.onclick=()=>{S.year=b.dataset.y;save();render();});
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;save();render();});
+  const dl=document.getElementById("dl"); if(dl) dl.onclick=()=>{ const blob=new Blob([L.memo.text],{type:"text/plain"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`AuditLens_memo_${c.name.replace(/\W+/g,"_")}_${y}.txt`; document.body.appendChild(a); a.click(); a.remove(); };
+}
+
+/* ---------------- C. Backtest */
+function dumbbell(rows){
+  const W=620,rowH=50,P={l:170,r:24,t:36,b:36},H=P.t+rows.length*rowH+P.b,x=v=>P.l+v/100*(W-P.l-P.r);
+  let g=[0,20,40,60,80,100].map(v=>`<line x1="${x(v)}" x2="${x(v)}" y1="${P.t-10}" y2="${H-P.b}" stroke="#E4E9E5"/><text x="${x(v)}" y="${H-P.b+16}" font-size="11" text-anchor="middle" fill="#5B6B73">${v}</text>`).join("");
+  g+=`<line x1="${x(45)}" x2="${x(45)}" y1="${P.t-14}" y2="${H-P.b}" stroke="#14213D" stroke-dasharray="4 4"/><text x="${x(45)+5}" y="${P.t-16}" font-size="11" fill="#14213D">High from 45</text>`;
+  g+=rows.map((r,i)=>{ const yy=P.t+i*rowH+rowH/2; const a=Math.min(r.lapi,r.peerLapi),b=Math.max(r.lapi,r.peerLapi);
+    return `<text x="0" y="${yy-2}" font-size="14" font-weight="600" fill="#14213D">${esc(r.case)}, ${fy(r.fy)}</text><text x="0" y="${yy+15}" font-size="12.5" fill="#5B6B73">vs ${esc(r.peer)}</text>
+    <line x1="${x(a)}" x2="${x(b)}" y1="${yy}" y2="${yy}" stroke="#D3DBD5" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="${x(r.peerLapi)}" cy="${yy}" r="7" fill="#AEB8B3"/><text x="${x(r.peerLapi)}" y="${yy-12}" font-size="11" text-anchor="middle" fill="#5B6B73">${f0(r.peerLapi)}</text>
+    <circle cx="${x(r.lapi)}" cy="${yy}" r="8.5" fill="${r.clean?"#FBFCFA":"#B42318"}" stroke="#B42318" stroke-width="2.5"/><text x="${x(r.lapi)}" y="${yy-13}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#B42318">${f0(r.lapi)}</text>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Audit risk of each problem case against its clean peer">${g}</svg>`;
+}
+function back(){
+  const B=D.backtest, sm=B.summary; const rows=B.rows;
+  if(!S.kase||!rows.find(r=>r.case===S.kase)) S.kase=rows[0].case;
+  const k=rows.find(r=>r.case===S.kase);
+  document.getElementById("view").innerHTML = `
+  <div class="crumb">C &nbsp;·&nbsp; <b>Fraud-case backtest</b> &nbsp;·&nbsp; Screener.in exports saved with the project</div>
+  <h1 class="head">Would AuditLens have sent the auditor to these companies in time? <em>${sm.high} of ${sm.n}</em> times, yes.</h1>
+  <p class="lede">Each case is scored on the latest financial year that had ended before its problem became public, next to a clean company from the same sector in the same year. Infosys 2019, a whistleblower complaint later found to be without merit, is the false-alarm test.</p>
+  <div class="cases">
+    <div><div class="v num" style="color:var(--red)">${sm.high} of ${sm.n}</div><div class="k">problem cases at High on their last pre-event accounts</div></div>
+    <div><div class="v num">${f0(sm.avgCase)} vs ${f0(sm.avgPeer)}</div><div class="k">average LAPI: cases against clean peers</div></div>
+    <div><div class="v num">${sm.peersHigh} of ${sm.n}</div><div class="k">peers also at High or above in the same year</div></div>
+    <div><div class="v num">${f0(rows.find(r=>r.clean)?.lapi)}</div><div class="k">Infosys 2019, cleared: Elevated, not flagged</div></div>
+  </div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+    <div class="sheet pad"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><h2 style="margin:0">Case against peer</h2><div class="legend"><span><i style="background:#B42318"></i>Case</span><span><i style="background:#AEB8B3"></i>Clean peer</span><span><i style="background:#FBFCFA;border:2px solid #B42318;box-sizing:border-box"></i>Cleared</span></div></div>${dumbbell(rows)}</div>
+    <div class="sheet"><div class="caselist">${rows.map(r=>`<button class="${r.case===S.kase?"on":""}" data-k="${esc(r.case)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.case)}</b><span>${chip(r.band)}</span></div><div class="note">${esc(r.what)}</div></button>`).join("")}</div></div>
+  </div>
+  <div class="sp"></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+    <div class="sheet pad"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0">${esc(k.case)} against ${esc(k.peer)}</h2><div class="legend"><span><i style="background:#B42318"></i>${esc(k.case)}</span><span><i style="background:#8A979C"></i>${esc(k.peer)}</span></div></div>
+      ${lineChart([{data:Object.fromEntries(Object.keys({...k.trend,...k.peerTrend}).sort().map(y=>[y,k.peerTrend[y]??null])),color:"#8A979C",w:2,r:2.5},{data:Object.fromEntries(Object.keys({...k.trend,...k.peerTrend}).sort().map(y=>[y,k.trend[y]??null])),color:"#B42318"}],{label:`${k.case} and ${k.peer} audit risk by year`,mark:k.fy,markLabel:"last accounts before the event"})}</div>
+    <div class="sheet pad"><h3>What the score said</h3><table class="t" style="margin-top:8px">
+      <tr><td>Year scored</td><td class="r">${fy(k.fy)}</td></tr><tr><td>Event</td><td class="r">${esc(k.event)}</td></tr>
+      <tr><td>LAPI</td><td class="r"><b>${f0(k.lapi)}</b> ${chip(k.band)}</td></tr><tr><td>Top areas</td><td class="r">${k.top.map(t=>`${esc(SHORT[t[0]])} ${t[1]}`).join("<br>")}</td></tr>
+      <tr><td>Area at fault</td><td class="r">${k.area?`${esc(SHORT[k.area])} ${f0(k.areaScore)} (ranked ${k.areaRank} of 8)`:"Not one account"}</td></tr>
+      <tr><td>Peer (${fy(k.peerFy)})</td><td class="r">${f0(k.peerLapi)} ${chip(k.peerBand)}</td></tr></table></div>
+  </div>
+  <div class="sp"></div>
+  <div class="sheet pad"><h2>Where it falls short</h2><p style="max-width:90ch;margin:0">Across ${sm.peerYears} peer company-years, ${f0(sm.peerYearsHighPct)}% reach High and ${f0(sm.peerYearsVHPct)}% Very high; ${esc(sm.worst.join(" and "))} account for ${f0(sm.worstShare)}% of those, fast growers whose inventory and receivables move like a manipulator’s. The score finds risky clients better than it names the exact account: the area at fault ranked first only for Sintex. Seven cases, chosen knowing the outcome, with cut-offs set on the same sample: read this as support for a planning signal, not a measured accuracy rate.</p></div>`;
+  document.querySelectorAll(".caselist button").forEach(b=>b.onclick=()=>{S.kase=b.dataset.k;save();back();});
+}
+
+/* ---------------- D. Method */
+function meth(){
+  const M=D.method;
+  document.getElementById("view").innerHTML = `
+  <div class="crumb">D &nbsp;·&nbsp; <b>Method</b></div>
+  <h1 class="head">Six forensic models, twenty-one signals, eight account areas, one score.</h1>
+  <p class="lede">Every number in AuditLens is a visible formula. The same calculations are rebuilt in the Excel workbook and reconcile to the dashboard with zero difference.</p>
+  <div class="steps">
+    <div><div class="k">1</div><h3>Run the models</h3><p>Beneish M and its eight indices, Dechow F, Montier C, Sloan accruals, three-year cash conversion, Altman Z'' (emerging markets), interest cover, debt against sales growth.</p></div>
+    <div><div class="k">2</div><h3>Score each signal</h3><p>0 (clean) to 100 (alarm) on straight lines between published cut-offs: Beneish −1.78, Dechow 1.85 and 2.45, Altman 4.15 and 5.85.</p></div>
+    <div><div class="k">3</div><h3>Group by account</h3><p>Area = 0.6 × average signal + 0.4 × worst signal, so one alarming signal is not averaged away.</p></div>
+    <div><div class="k">4</div><h3>Score the client</h3><p>LAPI = 0.6 × average area + 0.4 × worst area. Low below 30, Elevated to 45, High to 60, Very high above.</p></div>
+  </div>
+  <div class="sp"></div>
+  <div class="sheet pad"><h2>Account areas and the audit response</h2><table class="t"><tr><th>Area</th><th>Signals</th><th>Procedures</th><th>Standards</th></tr>${M.areas.map(a=>`<tr><td><b>${esc(a.area)}</b></td><td>${a.signals.map(esc).join(", ")}</td><td>${esc(a.do)}</td><td class="note">${esc(a.sa)}</td></tr>`).join("")}</table></div>
+  <div class="sp"></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="sheet pad"><h2>Signal breakpoints</h2><table class="t"><tr><th>Signal</th><th>Model output</th><th>Breakpoints (value → score)</th></tr>${M.params.map(p=>`<tr><td><b>${esc(p.signal)}</b></td><td class="note">${esc(p.column)}</td><td class="num">${p.points.map(q=>`${q[0]} → ${q[1]}`).join(", ")}</td></tr>`).join("")}</table></div>
+    <div><div class="sheet pad"><h2>Proxies for condensed statements</h2><table class="t">${M.proxies.map(p=>`<tr><td><b>${esc(p.item)}</b></td><td>${esc(p.proxy)}</td></tr>`).join("")}</table></div>
+    <div class="sp"></div><div class="sheet pad"><h2>Data and scope</h2><p style="margin:0 0 8px">Live: Yahoo Finance through yfinance. Prices refresh every 60 seconds; statements are re-checked hourly. Statements Yahoo reports in another currency are converted to rupees at the live rate.</p><p style="margin:0 0 8px">Backtest and fallback: Screener.in exports, about ten years per company.</p><p class="note" style="margin:0">Banks, NBFCs and insurers are out of scope: the models were built on non-financial companies. Claude (Anthropic) helped build and test the code; every AI-drafted figure was recomputed before use.</p></div></div>
+  </div>`;
+}
+render();
+</script>
+</body>
+</html>
