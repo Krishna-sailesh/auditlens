@@ -42,4 +42,4 @@ def test_market_signals():
     df, _ = live.to_frame(INC, BAL, CF)
     sig = live.market_signals(mkt, df)
     assert np.isclose(sig["drawdown_from_52w_high"], -0.5)
-    assert sig["price_to_book"] < 1
+    assert np.isclose(sig["price_to_book"], 500 / 780)
