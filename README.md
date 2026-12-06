@@ -8,12 +8,17 @@ into the **Line-Item Audit Priority Index (LAPI)**: a 0–100 risk score for eac
 
 ## What's inside
 
-| View | What it shows |
+The dashboard is laid out like an audit binder, with sections indexed A to D as working-paper references:
+
+| Section | What it shows |
 |---|---|
-| Client file | LAPI, risk band, engagement response, top-3 account areas with reasons, live share-price signals (refresh every 60 s), area heatmap by year, forensic model table, Benford test, downloadable planning memo |
-| Sector portfolio | Every client in a sector ranked by LAPI, with an account-area heatmap |
-| Fraud-case backtest | Six Indian accounting-fraud / audit-failure cases vs clean sector peers, plus Infosys 2019 as a false-alarm test |
-| Method | Formulas, breakpoints, proxies, data sources and limitations |
+| A. Engagement book | Every client in the chosen sector ranked by LAPI on a banded risk scale (with last year's position), an exceptions list of the strongest signals and market flags, and an account-area heatmap |
+| B. Client file | LAPI, band and engagement response; a risk ledger of the eight account areas with the three to test first ticked; live share-price signals (refresh every 60 s); reasons, trend, forensic models, Benford test and a downloadable planning memo |
+| C. Fraud-case backtest | Six Indian accounting-failure cases against clean sector peers, plus Infosys 2019 as a false-alarm test |
+| D. Method | Formulas, breakpoints, account areas and the Standards on Auditing, proxies and scope |
+
+The interface is a single HTML page (`ui/app.html`) drawn from JSON built by `engine/payload.py`, so every number on screen
+comes from the same tested engine.
 
 ## Models
 
@@ -33,7 +38,7 @@ grouped into account areas (area = 0.6 × mean + 0.4 × worst signal), then comb
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                        # 11 tests: models checked against hand-worked numbers
+pytest -q                        # 13 tests: models checked against hand-worked numbers
 streamlit run app.py
 ```
 
@@ -48,6 +53,8 @@ engine/live.py         Yahoo Finance mapping and market signals
 engine/screener.py     Screener.in export reader
 engine/cases.py        backtest cases and peers
 engine/universe.py     sectors and tickers in the live monitor
+engine/payload.py      JSON for the interface
+ui/app.html            the interface (HTML, CSS, JavaScript)
 data/screener/         Screener.in exports
 tests/                 unit tests
 ```
