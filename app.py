@@ -274,6 +274,8 @@ if page == "Client risk monitor":
             if bres["small_sample"]:
                 c2.caption("Fewer than 300 figures: published statements give a small sample, so read this as indicative. "
                            "On an engagement, run it on the general ledger.")
+        with st.expander("Statement data as loaded (Rs crore)"):
+            st.dataframe(frame.T.style.format("{:,.1f}", na_rep="n/a"), width="stretch")
         if data.get("missing"):
             st.caption("Not supplied by the data source (scores using them show n/a): " + ", ".join(sorted(data["missing"])))
 

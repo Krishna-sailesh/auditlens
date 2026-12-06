@@ -1,6 +1,6 @@
 # AuditLens: audit-risk planning for statutory auditors
 
-**Live dashboard:** _link added after deployment_
+**Live dashboard:** https://auditlens-iimranchi.streamlit.app
 
 AuditLens helps an audit partner decide **which client needs attention, which accounts to test hardest, and how to respond**
 (standard plan, targeted testing, forensic specialists, or reconsidering the engagement). It turns forensic-accounting models
