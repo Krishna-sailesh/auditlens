@@ -86,6 +86,8 @@ def to_frame(income: pd.DataFrame, balance: pd.DataFrame, cashflow: pd.DataFrame
         df["other_assets"] = df["total_assets"] - df[known].fillna(0).sum(axis=1)
     for c in ["change_inventory", "power_fuel", "other_mfr"]:
         df[c] = 0.0  # Yahoo gives one cost-of-revenue line; it sits in raw_material
+    if "_equity" in df:
+        df["book_equity"] = df["_equity"]
     df = df.drop(columns=[c for c in df.columns if c.startswith("_")])
     return df, missing
 
@@ -133,8 +135,10 @@ def market_signals(mkt: dict, frame: pd.DataFrame) -> dict:
         sig["volatility_1y"] = float(r.std() * np.sqrt(252))
     if not frame.empty and "reserves" in frame:
         last = frame.iloc[-1]
-        book = last.get("equity_capital", 0) + last.get("reserves", 0)
-        sig["price_to_book"] = mkt["market_cap_cr"] / book if book else np.nan
+        book = last.get("book_equity", np.nan)
+        if not np.isfinite(book):
+            book = last.get("equity_capital", np.nan) + last.get("reserves", np.nan)
+        sig["price_to_book"] = mkt["market_cap_cr"] / book if np.isfinite(book) and book > 0 else np.nan
         tl = last.get("borrowings", 0) + last.get("other_liabilities", 0)
         # Altman's original X4 uses market value of equity: a live input
         sig["mkt_equity_to_liabilities"] = mkt["market_cap_cr"] / tl if tl else np.nan
