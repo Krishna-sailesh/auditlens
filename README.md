@@ -1,21 +1,19 @@
 # AuditLens: audit-risk planning for statutory auditors
 
-**Live dashboard:** https://auditlens-iimranchi.streamlit.app
+**Live dashboard:** https://auditlens-risk.streamlit.app
 
 AuditLens helps an audit partner decide **which client needs attention, which accounts to test hardest, and how to respond**
 (standard plan, targeted testing, forensic specialists, or reconsidering the engagement). It turns forensic-accounting models
 into the **Line-Item Audit Priority Index (LAPI)**: a 0–100 risk score for each of eight account areas, plus an overall score.
 
-Built for the *Financial Statement Analysis and Forensic Auditing* (FSAFA) Working-with-AI project, IIM Ranchi.
-
 ## What's inside
 
 | View | What it shows |
 |---|---|
-| Client risk monitor | LAPI, risk band, engagement response, top-3 account areas with reasons, live share-price signals (refresh every 60 s), area heatmap by year, forensic model table, Benford test, downloadable planning memo |
+| Client file | LAPI, risk band, engagement response, top-3 account areas with reasons, live share-price signals (refresh every 60 s), area heatmap by year, forensic model table, Benford test, downloadable planning memo |
 | Sector portfolio | Every client in a sector ranked by LAPI, with an account-area heatmap |
-| Backtest on fraud cases | Six Indian accounting-fraud / audit-failure cases vs clean sector peers, plus Infosys 2019 as a false-alarm test |
-| Method & data | Formulas, breakpoints, proxies, data sources and limitations |
+| Fraud-case backtest | Six Indian accounting-fraud / audit-failure cases vs clean sector peers, plus Infosys 2019 as a false-alarm test |
+| Method | Formulas, breakpoints, proxies, data sources and limitations |
 
 ## Models
 
