@@ -263,7 +263,7 @@ function book(){
     </div>
     <div class="sheet pad exc">
       <h3>Exceptions <span class="note">${exc.length} raised</span></h3>
-      <ul>${exc.slice(0,9).map(e=>`<li><span class="tm">✓</span><div><b>${esc(e.c)}</b> · ${esc(e.t)}<div class="d">${esc(e.d)}</div></div></li>`).join("")||`<li><span></span><div class="d">No area at 55 or above and no market flags.</div></li>`}</ul>
+      <ul>${exc.slice(0,7).map(e=>`<li><span class="tm">✓</span><div><b>${esc(e.c)}</b> · ${esc(e.t)}<div class="d">${esc(e.d)}</div></div></li>`).join("")||`<li><span></span><div class="d">No area at 55 or above and no market flags.</div></li>`}</ul>
     </div>
   </div>
   <div class="sp"></div>
