@@ -92,16 +92,34 @@ def to_frame(income: pd.DataFrame, balance: pd.DataFrame, cashflow: pd.DataFrame
     return df, missing
 
 
+def fx_to_inr(currency: str) -> float:
+    """Live rate to convert a reporting currency into rupees (1.0 for INR)."""
+    if not currency or currency.upper() == "INR":
+        return 1.0
+    import yfinance as yf
+    rate = yf.Ticker(f"{currency.upper()}INR=X").fast_info.get("lastPrice")
+    return float(rate) if rate else np.nan
+
+
 def fetch_statements(ticker: str) -> dict:
     import yfinance as yf
     t = yf.Ticker(ticker)
     frame, missing = to_frame(t.income_stmt, t.balance_sheet, t.cashflow)
-    name = None
+    name, currency = None, "INR"
     try:
-        name = t.info.get("longName")
+        info = t.info
+        name = info.get("longName")
+        currency = info.get("financialCurrency") or "INR"
     except Exception:
         pass
-    return {"frame": frame, "missing": missing, "name": name or ticker,
+    fx = 1.0
+    if currency.upper() != "INR" and not frame.empty:
+        # Some Indian companies (e.g. Infosys) file their Yahoo statements in US dollars.
+        # Ratios are scale-free, but rupee amounts and price/book need rupees.
+        fx = fx_to_inr(currency)
+        if np.isfinite(fx):
+            frame = frame * fx
+    return {"frame": frame, "missing": missing, "name": name or ticker, "currency": currency, "fx": fx,
             "fetched": datetime.now(IST).strftime("%d %b %Y, %H:%M IST")}
 
 
