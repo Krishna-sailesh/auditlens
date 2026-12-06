@@ -438,9 +438,9 @@ elif page == "Sector portfolio":
 # ================================================================== BACKTEST
 elif page == "Fraud-case backtest":
     st.markdown("## Would AuditLens have pointed the auditor to these companies in time?")
-    st.markdown('<div class="note">Each case is scored on the last annual accounts an auditor would have planned from before the problem '
-                "became public, next to a clean company from the same sector in the same year. Data from Screener.in exports saved "
-                "with the project.</div>", unsafe_allow_html=True)
+    st.markdown('<div class="note">Each case is scored on the latest financial year that had ended before the problem became public, '
+                "next to a clean company from the same sector in the same year (or its first scored year where its history starts later). "
+                "Data from Screener.in exports saved with the project.</div>", unsafe_allow_html=True)
     rows, detail = [], {}
     for c in CASES:
         a = scored(load_snapshot(c["case"])[0])
@@ -451,7 +451,7 @@ elif page == "Fraud-case backtest":
         top = [x for x, _ in pr.top_areas(ra, 3)]
         rows.append({"Case": c["case"], "Sector": c["sector"], "Year ended": c["fy"], "What happened": c["what"],
                      "Audit risk": ra.LAPI, "Band": ra.band, "Areas to test first": ", ".join(top),
-                     "Problem area among them": "Yes" if c["area"] in top else "No",
+                     "Problem area among them": ("Yes" if c["area"] in top else "No") if c["area"] else "n/a",
                      "Peer": c["peer"], "Peer year": pfy, "Peer audit risk": rb.LAPI, "Peer band": rb.band,
                      "clean": bool(c.get("clean"))})
         detail[c["case"]] = (a, b, c)
@@ -461,8 +461,8 @@ elif page == "Fraud-case backtest":
     st.write("")
     k = st.columns(4)
     stats = [
-        (f"{(fraud['Audit risk'] >= 45).sum()} of {len(fraud)}", "fraud cases scored High or worse"),
-        (f"{fraud['Audit risk'].mean():.0f}", "average audit risk of the fraud cases"),
+        (f"{(fraud['Audit risk'] >= 45).sum()} of {len(fraud)}", "problem cases scored High or worse"),
+        (f"{fraud['Audit risk'].mean():.0f}", "average audit risk of the problem cases"),
         (f"{fraud['Peer audit risk'].mean():.0f}", "average audit risk of their clean peers"),
         (f"{inf['Audit risk']:.0f}", f"Infosys 2019, cleared after a whistleblower complaint: {inf['Band'].lower()}, not flagged"),
     ]
@@ -495,9 +495,11 @@ elif page == "Fraud-case backtest":
     l.plotly_chart(lapi_trend(a.dropna(subset=["LAPI"]), pick, c["fy"]), width="stretch", config=NOBAR)
     r.plotly_chart(lapi_trend(b.dropna(subset=["LAPI"]), f"{c['peer']}, clean peer", c["fy"]), width="stretch", config=NOBAR)
     st.plotly_chart(heatmap(a.dropna(subset=["LAPI"])), width="stretch", config=NOBAR)
-    st.markdown('<div class="note">Limits: seven cases, chosen knowing the outcome, and the band cut-offs were set on this same sample. '
-                "Read it as evidence that the score separates cases from peers, not as a measured accuracy rate.</div>",
-                unsafe_allow_html=True)
+    hits = df[df["Problem area among them"] != "n/a"]
+    st.markdown(f'<div class="note">Limits: seven cases, chosen knowing the outcome, and the band cut-offs were set on this same sample. '
+                f"The overall score separates cases from peers better than it locates the problem account: the account where the problem lay "
+                f"is among the top three areas in {(hits['Problem area among them'] == 'Yes').sum()} of {len(hits)} cases. "
+                "Read it as evidence for a planning signal, not as a measured accuracy rate.</div>", unsafe_allow_html=True)
 
 # ================================================================== METHOD
 else:
