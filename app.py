@@ -49,7 +49,7 @@ def pill(band: str) -> str:
 
 # ------------------------------------------------------------------ data
 @st.cache_data(ttl=3600, show_spinner=False)
-def load_live_statements(ticker: str) -> dict:
+def load_live_statements(ticker: str, version: int = 2) -> dict:
     try:
         return {"ok": True, **live.fetch_statements(ticker)}
     except Exception as e:  # network, rate limit, delisted ticker
@@ -79,7 +79,13 @@ def get_company(name: str, ticker: str, prefer: str) -> dict:
     if prefer == "Live (Yahoo Finance)":
         res = load_live_statements(ticker)
         if res.get("ok") and not res["frame"].empty and len(res["frame"]) >= 2:
-            return {"frame": res["frame"], "source": "Yahoo Finance (live)", "asof": res["fetched"],
+            src = "Yahoo Finance (live)"
+            cur = res.get("currency", "INR")
+            if cur.upper() != "INR":
+                fx = res.get("fx", np.nan)
+                src += (f"; reported in {cur}, converted at {fx:.2f} Rs/{cur}" if np.isfinite(fx)
+                        else f"; reported in {cur} (no exchange rate, amounts not in rupees)")
+            return {"frame": res["frame"], "source": src, "asof": res["fetched"],
                     "missing": res["missing"], "live": True}
         err = res.get("error", "Yahoo returned too little history")
     else:
